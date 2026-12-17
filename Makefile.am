@@ -40,7 +40,7 @@ dist_systemduserunit_DATA = \
 	eos-migrate-chromium-profile.service \
 	eos-migrate-firefox-profile.service \
 	eos-migrate-shotwell.service \
-	eos-assemble-devbox.service \
+	eos-devbox-assemble.service \
 	$(NULL)
 
 dist_systemdgenerator_SCRIPTS = \
@@ -83,7 +83,7 @@ install-data-hook:
 	ln -s ../eos-migrate-chromium-profile.service '$(DESTDIR)$(systemduserunitdir)/gnome-session.target.wants'
 	ln -s ../eos-migrate-firefox-profile.service '$(DESTDIR)$(systemduserunitdir)/gnome-session.target.wants'
 	ln -s ../eos-migrate-shotwell.service '$(DESTDIR)$(systemduserunitdir)/gnome-session.target.wants'
-	ln -s ../eos-assemble-devbox.service '$(DESTDIR)$(systemduserunitdir)/gnome-session.target.wants'
+	ln -s ../eos-devbox-assemble.service '$(DESTDIR)$(systemduserunitdir)/gnome-session.target.wants'
 
 uninstall-hook:
 	rm -f '$(DESTDIR)$(networkscriptdir)/eos-firewall-localonly-nm'
@@ -124,6 +124,7 @@ dist_libexec_SCRIPTS = \
 	eos-migrate-chrome-profile \
 	eos-migrate-chromium-profile \
 	eos-migrate-firefox-profile \
+	eos-devbox-assemble \
 	$(NULL)
 
 tmpfilesdir = $(prefix)/lib/tmpfiles.d
