@@ -2,6 +2,7 @@
 Description=Create the eos-devbox distrobox container
 ConditionPathExists=/var/lib/eos-devbox/oci
 ConditionUser=!@system
+After=gnome-session-initialized.target
 
 [Service]
 Type=oneshot
