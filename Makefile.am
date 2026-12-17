@@ -69,7 +69,7 @@ networkscriptnowaitdir = $(networkscriptdir)/no-wait.d
 dist_networkscriptnowait_DATA = eos-firewall-localonly-nm
 
 devboxdatadir = $(datadir)/eos-devbox
-dist_devbox_DATA = distrobox.ini
+dist_devboxdata_DATA = distrobox.ini
 
 install-data-hook:
 	$(MKDIR_P) '$(DESTDIR)$(networkscriptdir)'
