@@ -109,7 +109,7 @@ fi
 # to find the image inside a squashfs, so it uses this path. This also
 # requires the device node to have appropriate permissions.
 # This path is also used by the rest of the initramfs which is hardcoded
-# to find the rootfs at /dev/disk/endless-image3.
+# to find the rootfs at /dev/disk/endless-image2.
 image_device_name="${image_device##*/}"
 mkdir -p /run/udev/rules.d
 cat <<EOF > /run/udev/rules.d/70-endless-image.rules
