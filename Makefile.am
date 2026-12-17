@@ -40,6 +40,7 @@ dist_systemduserunit_DATA = \
 	eos-migrate-chromium-profile.service \
 	eos-migrate-firefox-profile.service \
 	eos-migrate-shotwell.service \
+	eos-assemble-devbox.service \
 	$(NULL)
 
 dist_systemdgenerator_SCRIPTS = \
@@ -67,6 +68,9 @@ networkscriptdir = $(sysconfdir)/NetworkManager/dispatcher.d
 networkscriptnowaitdir = $(networkscriptdir)/no-wait.d
 dist_networkscriptnowait_DATA = eos-firewall-localonly-nm
 
+devboxdatadir = $(datadir)/eos-devbox
+dist_devbox_DATA = distrobox.ini
+
 install-data-hook:
 	$(MKDIR_P) '$(DESTDIR)$(networkscriptdir)'
 	ln -s 'no-wait.d/eos-firewall-localonly-nm' \
@@ -79,6 +83,7 @@ install-data-hook:
 	ln -s ../eos-migrate-chromium-profile.service '$(DESTDIR)$(systemduserunitdir)/gnome-session.target.wants'
 	ln -s ../eos-migrate-firefox-profile.service '$(DESTDIR)$(systemduserunitdir)/gnome-session.target.wants'
 	ln -s ../eos-migrate-shotwell.service '$(DESTDIR)$(systemduserunitdir)/gnome-session.target.wants'
+	ln -s ../eos-assemble-devbox.service '$(DESTDIR)$(systemduserunitdir)/gnome-session.target.wants'
 
 uninstall-hook:
 	rm -f '$(DESTDIR)$(networkscriptdir)/eos-firewall-localonly-nm'
