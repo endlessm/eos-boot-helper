@@ -1,0 +1,13 @@
+[Unit]
+Description=Create the eos-devbox distrobox container
+ConditionPathExists=/var/lib/eos-devbox/oci
+ConditionUser=!@system
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/eos-boot-helper/eos-devbox-assemble
+Restart=no
+RemainAfterExit=yes
+
+[Install]
+WantedBy=gnome-session.target
