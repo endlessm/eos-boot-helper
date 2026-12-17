@@ -1,0 +1,58 @@
+#!/bin/bash
+# Create the eos-devbox distrobox container from the image preloaded in
+# /var/lib/eos-devbox/oci, once per user.
+
+set -u
+
+NAME=eos-devbox
+IMAGE=ghcr.io/endlessm/eos-devbox:latest
+OCI_DIR=/var/lib/eos-devbox/oci
+INI=/usr/share/eos-devbox/distrobox.ini
+
+notify_id=
+
+notify() {
+    local args=(--app-name="Endless OS" --icon=utilities-terminal --print-id)
+    [ -n "${notify_id}" ] && args+=(--replace-id="${notify_id}")
+    notify_id=$(notify-send "${args[@]}" "$@" 2>/dev/null) || notify_id=
+}
+
+fail() {
+    echo "$1" >&2
+    notify "Developer tools aren’t ready yet" \
+        "They will be set up next time you log in."
+    exit 1
+}
+
+if [ ! -f "${OCI_DIR}/index.json" ]; then
+    echo "No preloaded image in ${OCI_DIR}; nothing to do"
+    exit 0
+fi
+
+if podman container exists "${NAME}"; then
+    echo "Container ${NAME} already exists; nothing to do"
+    exit 0
+fi
+
+echo "Creating container ${NAME}"
+notify "Setting up developer tools…" \
+    "Claude, Visual Studio Code and Zed will be ready in a minute."
+
+if podman image exists "${IMAGE}"; then
+    echo "Image ${IMAGE} already present"
+else
+    echo "Importing ${IMAGE} from ${OCI_DIR}"
+    podman pull --quiet "oci:${OCI_DIR}:latest" ||
+        fail "Failed to import ${OCI_DIR}"
+    # Importing from an OCI layout names the image after its path.
+    podman tag "${OCI_DIR#/}:latest" "${IMAGE}" ||
+        fail "Failed to tag ${IMAGE}"
+    podman rmi "${OCI_DIR#/}:latest" >/dev/null || :
+fi
+
+distrobox-assemble create --file "${INI}" ||
+    fail "Failed to create container ${NAME}"
+
+echo "Container ${NAME} created"
+notify "Developer tools are ready" \
+    "Find Claude, Visual Studio Code and Zed in the app grid."
