@@ -8,6 +8,7 @@ NAME=eos-devbox
 IMAGE=ghcr.io/endlessm/eos-devbox:latest
 OCI_DIR=/var/lib/eos-devbox/oci
 INI=/usr/share/eos-devbox/distrobox.ini
+APPS_LABEL=org.endlessos.eos-devbox.exported-apps
 
 notify_id=
 
@@ -52,6 +53,20 @@ fi
 
 distrobox-assemble create --file "${INI}" ||
     fail "Failed to create container ${NAME}"
+
+# The image lists the launchers to export in a label. If one fails, remove
+# the container and its launchers so that the next login starts again.
+apps=$(podman image inspect --format \
+    "{{ index .Config.Labels \"${APPS_LABEL}\" }}" "${IMAGE}") || apps=
+[ -n "${apps}" ] || echo "Image ${IMAGE} has no ${APPS_LABEL} label"
+for app in ${apps}; do
+    echo "Exporting ${app}"
+    if ! distrobox enter "${NAME}" -- distrobox-export --app "${app}"; then
+        podman rm --force "${NAME}" >/dev/null || :
+        rm -f "${XDG_DATA_HOME:-${HOME}/.local/share}/applications/${NAME}-"*.desktop
+        fail "Failed to export ${app}"
+    fi
+done
 
 echo "Container ${NAME} created"
 notify "Developer tools are ready" \
