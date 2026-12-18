@@ -25,6 +25,37 @@ fail() {
     exit 1
 }
 
+# Make the container the default in Ptyxis by pointing the user's default
+# profile at it. Ptyxis knows containers only by ID, which changes when the
+# container is recreated, so do this each time it is created. Leave a
+# profile that already uses another existing container alone.
+point_ptyxis_at_container() {
+    local gs=(flatpak run --command=gsettings app.devsuite.Ptyxis)
+    local id uuid schema current
+
+    flatpak info app.devsuite.Ptyxis >/dev/null 2>&1 || return 0
+    id=$(podman container inspect --format '{{.Id}}' "${NAME}") || return 1
+
+    uuid=$("${gs[@]}" get org.gnome.Ptyxis default-profile-uuid) || return 1
+    uuid=${uuid//\'/}
+    if [ -z "${uuid}" ]; then
+        # Ptyxis hasn't run yet: create the profile it would.
+        uuid=$(tr -d - < /proc/sys/kernel/random/uuid)
+        "${gs[@]}" set org.gnome.Ptyxis profile-uuids "['${uuid}']" &&
+        "${gs[@]}" set org.gnome.Ptyxis default-profile-uuid "${uuid}" ||
+            return 1
+    fi
+
+    schema=org.gnome.Ptyxis.Profile:/org/gnome/Ptyxis/Profiles/${uuid}/
+    current=$("${gs[@]}" get "${schema}" default-container) || return 1
+    current=${current//\'/}
+    if [ "${current}" != session ] && [ -n "${current}" ] &&
+            podman container exists "${current}"; then
+        return 0
+    fi
+    "${gs[@]}" set "${schema}" default-container "${id}"
+}
+
 if [ ! -f "${OCI_DIR}/index.json" ]; then
     echo "No preloaded image in ${OCI_DIR}; nothing to do"
     exit 0
@@ -75,6 +106,9 @@ if ! distrobox enter "${NAME}" -- sh -c \
          exec eos-devbox-install-claude-code'; then
     echo "Failed to install Claude Code"
 fi
+
+point_ptyxis_at_container ||
+    echo "Failed to make ${NAME} the default in Ptyxis"
 
 echo "Container ${NAME} created"
 notify "Developer tools are ready" \
