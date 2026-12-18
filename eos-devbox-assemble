@@ -68,6 +68,14 @@ for app in ${apps}; do
     fi
 done
 
+# Claude Code runs from $HOME and updates itself. The image bundles a
+# release so that it installs without a network.
+if ! distrobox enter "${NAME}" -- sh -c \
+        'command -v eos-devbox-install-claude-code >/dev/null || exit 0
+         exec eos-devbox-install-claude-code'; then
+    echo "Failed to install Claude Code"
+fi
+
 echo "Container ${NAME} created"
 notify "Developer tools are ready" \
     "Find Claude, Visual Studio Code and Zed in the app grid."
