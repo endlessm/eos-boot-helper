@@ -1,0 +1,10 @@
+# Mount the live medium in /media rather than /run/media/$USER, which only the
+# user who mounted it can read. The installer may mount it during initial setup,
+# and then needs to read it again as the live user.
+ACTION=="remove", GOTO="eos_live_media_end"
+SUBSYSTEM!="block", GOTO="eos_live_media_end"
+
+IMPORT{cmdline}="endless.live_boot"
+ENV{endless.live_boot}=="1", ENV{ID_FS_TYPE}=="iso9660", ENV{UDISKS_FILESYSTEM_SHARED}="1"
+
+LABEL="eos_live_media_end"
