@@ -41,7 +41,9 @@ else
   getargbool 0 endless.live_boot && roflag="-r"
 fi
 
-fstype=$(lsblk --noheadings -o FSTYPE "${host_device}")
+# host_device may be a whole disk, e.g. an ISO flashed to USB. Only query the
+# device itself, not its partitions, to get a single filesystem type.
+fstype=$(lsblk --nodeps --noheadings -o FSTYPE "${host_device}")
 if [ $? != 0 ]; then
   echo "image-boot: failed to detect filesystem type"
   exit 1
